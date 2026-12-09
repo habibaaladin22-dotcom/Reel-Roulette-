@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4b1728">
+  <title>Reel Roulette — Movie Picker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Reel Roulette home"><span class="brand-mark">R</span><span>REEL<span class="brand-light">ROULETTE</span></span></a>
+    <span class="top-note">YOUR NEXT MOVIE NIGHT, SORTED.</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">THE ART OF PICKING NOTHING</p>
+        <h1>Less scrolling.<br><em>More watching.</em></h1>
+        <p class="hero-text">Choose the genres you're in the mood for. We'll deal you one movie from each — so the only hard part is picking the snacks.</p>
+        <a class="text-link" href="#picker">LET'S FIND A FILM <span>↓</span></a>
+      </div>
+      <div class="hero-art" aria-label="Decorative cinema ticket illustration">
+        <div class="ticket ticket-back"><span>ADMIT ONE</span><b>✦</b></div>
+        <div class="ticket ticket-front"><small>TONIGHT'S FEATURE</small><strong>GOOD<br>CHOICE.</strong><span class="ticket-line"></span><small>NO MORE ENDLESS SCROLLING</small><span class="ticket-stamp">RR</span></div>
+        <span class="spark spark-one">✳</span><span class="spark spark-two">✦</span>
+      </div>
+    </section>
+
+    <section class="picker-section" id="picker">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 / SET THE SCENE</p><h2>What are we <em>feeling?</em></h2></div>
+        <p class="section-hint">Pick one or more genres.<br>You can change your mind anytime.</p>
+      </div>
+
+      <div class="genre-grid" id="genreGrid" aria-label="Choose movie genres"></div>
+      <div class="picker-actions">
+        <span class="selected-count" id="selectedCount" aria-live="polite">0 genres selected</span>
+        <div class="action-buttons">
+          <button class="button button-quiet" id="clearBtn" type="button">Clear all</button>
+          <button class="button button-primary" id="pickBtn" type="button">Pick my movies <span>↗</span></button>
+        </div>
+      </div>
+      <p class="error-message" id="errorMessage" role="alert"></p>
+    </section>
+
+    <section class="results-section" id="results" hidden>
+      <div class="section-heading results-heading">
+        <div><p class="eyebrow">02 / YOUR LINE-UP</p><h2>Tonight's <em>shortlist.</em></h2></div>
+        <button class="button button-outline" id="reshuffleBtn" type="button">↻ Shuffle again</button>
+      </div>
+      <p class="results-intro" id="resultsIntro"></p>
+      <div class="movie-grid" id="movieGrid"></div>
+      <p class="footnote">Movie selections are random. Film availability and release details can vary by region.</p>
+    </section>
+  </main>
+
+  <footer><span class="footer-brand">REEL ROULETTE</span><span>MADE FOR YOUR NEXT MOVIE NIGHT.</span><span>✦</span></footer>
+
+  <script>
+    // Recent-film sample catalogue. Add or edit entries here to refresh the selection.
+    const movies = {
+      "Action": [
+        {title:"Mission: Impossible – The Final Reckoning",year:2025,duration:"2h 49m",description:"Ethan Hunt faces a world-shaking threat in one more globe-spanning mission.",image:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&q=85"},
+        {title:"Ballerina",year:2025,duration:"2h 05m",description:"A highly trained assassin steps into a dangerous world of secrets and revenge.",image:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900&q=85"},
+        {title:"Nobody 2",year:2025,duration:"1h 29m",description:"A family getaway takes a chaotic turn when a seemingly quiet dad is pulled back into trouble.",image:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900&q=85"}
+      ],
+      "Adventure": [
+        {title:"How to Train Your Dragon",year:2025,duration:"2h 05m",description:"A young Viking and a dragon form an unexpected bond that could change their world.",image:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=900&q=85"},
+        {title:"The Wild Robot",year:2024,duration:"1h 42m",description:"A robot stranded in the wilderness learns to care for the animals around her.",image:"https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900&q=85"},
+        {title:"Avatar: Fire and Ash",year:2025,duration:"3h 17m",description:"The world of Pandora expands as the Sully family encounters a new Na'vi culture.",image:"https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900&q=85"}
+      ],
+      "Comedy": [
+        {title:"The Naked Gun",year:2025,duration:"1h 25m",description:"A wonderfully clueless detective takes on an absurdly high-stakes case.",image:"https://images.unsplash.com/photo-1485846234645-a62644f84728?w=900&q=85"},
+        {title:"One of Them Days",year:2025,duration:"1h 37m",description:"Two best friends race around Los Angeles to solve a very expensive problem.",image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900&q=85"},
+        {title:"A Minecraft Movie",year:2025,duration:"1h 41m",description:"A mismatched group is transported into a blocky world where imagination is essential.",image:"https://images.unsplash.com/photo-1511512578047-dfb367046420?w=900&q=85"}
+      ],
+      "Crime & Mystery": [
+        {title:"Wake Up Dead Man",year:2025,duration:"TBA",description:"Detective Benoit Blanc takes on a new, twist-filled mystery in a small community.",image:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=900&q=85"},
+        {title:"The Amateur",year:2025,duration:"2h 03m",description:"A brilliant but untested decoder sets out to uncover the truth after a personal tragedy.",image:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900&q=85"},
+        {title:"The Thursday Murder Club",year:2025,duration:"1h 58m",description:"Four retirement-home friends turn their hobby of solving cold cases toward a real one.",image:"https://images.unsplash.com/photo-1509223197845-458d87318791?w=900&q=85"}
+      ],
+      "Drama": [
+        {title:"Hamnet",year:2025,duration:"2h 05m",description:"A moving portrait of love, family and grief in the life surrounding a celebrated writer.",image:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=900&q=85"},
+        {title:"A Complete Unknown",year:2024,duration:"2h 21m",description:"A young musician arrives in 1960s New York and begins to reshape the folk scene.",image:"https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=900&q=85"},
+        {title:"The Life of Chuck",year:2025,duration:"1h 51m",description:"An imaginative story told in chapters, reflecting on the extraordinary life of an ordinary man.",image:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=900&q=85"}
+      ],
+      "Fantasy": [
+        {title:"Wicked: For Good",year:2025,duration:"2h 17m",description:"The story of Elphaba and Glinda continues as their friendship faces its biggest test.",image:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=900&q=85"},
+        {title:"The Legend of Ochi",year:2025,duration:"1h 35m",description:"A sheltered girl ventures into the forest and discovers a mysterious creature.",image:"https://images.unsplash.com/photo-1448375240586-882707db888b?w=900&q=85"},
+        {title:"Snow White",year:2025,duration:"1h 49m",description:"A princess finds courage and new allies in a magical forest beyond the castle.",image:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=900&q=85"}
+      ],
+      "Horror": [
+        {title:"Weapons",year:2025,duration:"2h 08m",description:"A disturbing mystery unsettles a community after a group of children disappear.",image:"https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=900&q=85"},
+        {title:"Final Destination Bloodlines",year:2025,duration:"1h 50m",description:"A new generation discovers that escaping fate may be harder than it seems.",image:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=900&q=85"},
+        {title:"The Monkey",year:2025,duration:"1h 38m",description:"Twin brothers uncover a sinister family secret connected to a strange toy.",image:"https://images.unsplash.com/photo-1505635552518-3448ff116af3?w=900&q=85"}
+      ],
+      "Musical": [
+        {title:"Wicked: For Good",year:2025,duration:"2h 17m",description:"A spectacular musical fantasy about friendship, choices and finding your voice.",image:"https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?w=900&q=85"},
+        {title:"Emilia Pérez",year:2024,duration:"2h 12m",description:"A lawyer takes on an unexpected assignment in a bold, genre-blending musical crime story.",image:"https://images.unsplash.com/photo-1501386017464-5a6d6ac13934?w=900&q=85"},
+        {title:"Better Man",year:2024,duration:"2h 15m",description:"A musical journey through fame, ambition and the life of a pop performer.",image:"https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=900&q=85"}
+      ],
+      "Romance": [
+        {title:"Materialists",year:2025,duration:"1h 56m",description:"A New York matchmaker finds her own romantic life becoming unexpectedly complicated.",image:"https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=900&q=85"},
+        {title:"Bridget Jones: Mad About the Boy",year:2025,duration:"2h 04m",description:"Bridget navigates a new chapter of life, family and the possibility of fresh romance.",image:"https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=900&q=85"},
+        {title:"The Idea of You",year:2024,duration:"1h 55m",description:"An unexpected connection challenges a single mum's ideas about love and starting over.",image:"https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=900&q=85"}
+      ],
+      "Science Fiction": [
+        {title:"Mickey 17",year:2025,duration:"2h 17m",description:"An expendable space-colony worker faces an existential problem when a duplicate appears.",image:"https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=900&q=85"},
+        {title:"The Electric State",year:2025,duration:"2h 08m",description:"A teenager and a mysterious robot cross a retro-futuristic America to find her brother.",image:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900&q=85"},
+        {title:"Predator: Badlands",year:2025,duration:"1h 47m",description:"An outcast young Predator journeys across a dangerous alien landscape.",image:"https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900&q=85"}
+      ],
+      "Thriller": [
+        {title:"Black Bag",year:2025,duration:"1h 33m",description:"An intelligence agent investigates a leak and finds his closest relationships tested.",image:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900&q=85"},
+        {title:"Drop",year:2025,duration:"1h 35m",description:"A first date turns tense when a woman begins receiving threatening messages.",image:"https://images.unsplash.com/photo-1505635552518-3448ff116af3?w=900&q=85"},
+        {title:"Companion",year:2025,duration:"1h 37m",description:"A weekend getaway takes a sharp turn in this twisty sci-fi suspense story.",image:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=900&q=85"}
+      ]
+    };
+
+    const genreMeta = [
+      ["Action","⚡","Big energy, bold moves"],
+      ["Adventure","⌁","Go somewhere new"],
+      ["Comedy","☻","A good laugh"],
+      ["Crime & Mystery","⌕","Follow the clues"],
+      ["Drama","◒","Feel all the feels"],
+      ["Fantasy","✧","A little magic"],
+      ["Horror","☾","Dare to be scared"],
+      ["Musical","♫","Cue the soundtrack"],
+      ["Romance","♡","Love is in the air"],
+      ["Science Fiction","◎","Beyond the ordinary"],
+      ["Thriller","⟡","Keep on the edge"]
+    ];
+
+    const genreGrid = document.getElementById("genreGrid");
+    const selectedCount = document.getElementById("selectedCount");
+    const results = document.getElementById("results");
+    const movieGrid = document.getElementById("movieGrid");
+    const errorMessage = document.getElementById("errorMessage");
+    const selected = new Set();
+
+    genreMeta.forEach(([name, icon, tagline]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "genre-card";
+      button.setAttribute("aria-pressed", "false");
+      button.innerHTML = `<span class="genre-icon">${icon}</span><span class="genre-name">${name}</span><span class="genre-tagline">${tagline}</span><span class="genre-check">✓</span>`;
+      button.addEventListener("click", () => {
+        if (selected.has(name)) selected.delete(name); else selected.add(name);
+        button.classList.toggle("is-selected", selected.has(name));
+        button.setAttribute("aria-pressed", String(selected.has(name)));
+        selectedCount.textContent = `${selected.size} ${selected.size === 1 ? "genre" : "genres"} selected`;
+        errorMessage.textContent = "";
+      });
+      genreGrid.appendChild(button);
+    });
+
+    function pickMovies() {
+      if (!selected.size) {
+        errorMessage.textContent = "Choose at least one genre to get your movie line-up.";
+        return;
+      }
+      movieGrid.innerHTML = "";
+      const chosenGenres = [...selected];
+      chosenGenres.forEach((genre, index) => {
+        const options = movies[genre];
+        const movie = options[Math.floor(Math.random() * options.length)];
+        const card = document.createElement("article");
+        card.className = "movie-card";
+        card.style.setProperty("--card-index", index);
+        card.innerHTML = `
+          <div class="poster-wrap">
+            <img class="poster" src="${movie.image}" alt="Atmospheric movie artwork for ${movie.title}" loading="lazy">
+            <span class="poster-label">${genre}</span>
+            <span class="poster-year">${movie.year}</span>
+          </div>
+          <div class="movie-info">
+            <div class="movie-meta"><span>${movie.year}</span><span class="meta-dot">•</span><span>⏱ ${movie.duration}</span></div>
+            <h3>${movie.title}</h3>
+            <p>${movie.description}</p>
+            <div class="movie-bottom"><span>YOUR RANDOM PICK</span><span class="movie-star">✦</span></div>
+          </div>`;
+        movieGrid.appendChild(card);
+      });
+      document.getElementById("resultsIntro").textContent = `One random pick for each of your ${chosenGenres.length} selected ${chosenGenres.length === 1 ? "genre" : "genres"}.`;
+      results.hidden = false;
+      results.scrollIntoView({behavior:"smooth", block:"start"});
+      errorMessage.textContent = "";
+    }
+
+    document.getElementById("pickBtn").addEventListener("click", pickMovies);
+    document.getElementById("reshuffleBtn").addEventListener("click", pickMovies);
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      selected.clear();
+      document.querySelectorAll(".genre-card").forEach(card => {
+        card.classList.remove("is-selected");
+        card.setAttribute("aria-pressed", "false");
+      });
+      selectedCount.textContent = "0 genres selected";
+      errorMessage.textContent = "";
+    });
+  </script>
+</body>
+</html>
