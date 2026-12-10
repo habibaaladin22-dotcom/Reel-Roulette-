@@ -5,7 +5,7 @@
   --wine-deep: #32101d;
   --wine-mid: #713247;
   --wine-soft: #925b69;
-  --cream: #f4eee3;
+  --cream: #f8e8d5;
   --cream-dark: #e9dece;
   --paper: #fffaf2;
   --ink: #2e2022;
@@ -19,7 +19,7 @@ body {
   margin: 0;
   background: var(--cream);
   color: var(--ink);
-  font-family: 'DM Sans', sans-serif;
+  font-family: Arial, sans-serif;
 }
 button, a { font: inherit; }
 .topbar {
@@ -109,7 +109,7 @@ h2 em { color: var(--wine-mid); }
 .selected-count { color: var(--muted); font-size: 11px; }
 .action-buttons { display: flex; gap: 10px; }
 .button { border: 0; cursor: pointer; border-radius: 3px; padding: 14px 20px; font-size: 10px; font-weight: 700; letter-spacing: .1em; transition: .2s ease; }
-.button-primary { background: var(--wine); color: var(--cream); }
+.button-primary { background: #713247; color: #f4eee3; }
 .button-primary:hover { background: var(--wine-mid); transform: translateY(-1px); }
 .button-primary span { margin-left: 13px; font-size: 15px; }
 .button-quiet { background: transparent; color: var(--muted); }
