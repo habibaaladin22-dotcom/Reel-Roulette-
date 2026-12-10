@@ -166,3 +166,63 @@ footer { min-height: 70px; padding: 20px max(6vw, 24px); display: flex; justify-
   footer { gap: 10px; font-size: 8px; }
   footer span:nth-child(2) { display: none; }
 }
+.favorite-btn {
+  background: transparent;
+  border: 1px solid #713247;
+  color: #713247;
+  padding: 6px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.favorite-btn:hover {
+  background: #713247;
+  color: white;
+}
+.search-container {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.search-container input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #dfd2c3;
+  border-radius: 4px;
+  background: #fffaf2;
+}
+
+.search-container button {
+  background: #4b1728;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.rating {
+  display: flex;
+  gap: 6px;
+  margin: 12px 0 5px;
+}
+
+.star {
+  font-size: 25px;
+  color: #c9bbaa;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.star:hover {
+  color: #c18b36;
+}
+
+.star.active {
+  color: #c18b36;
+}
+
+.rating-text {
+  font-size: 11px;
+  color: #897c76;
+}

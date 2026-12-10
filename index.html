@@ -38,6 +38,14 @@
       </div>
 
       <div class="genre-grid" id="genreGrid" aria-label="Choose movie genres"></div>
+      <div class="search-container">
+  <input
+    type="text"
+    id="movieSearch"
+    placeholder="Search for a movie..."
+  >
+  <button id="searchBtn">Search</button>
+</div>
       <div class="picker-actions">
         <span class="selected-count" id="selectedCount" aria-live="polite">0 genres selected</span>
         <div class="action-buttons">
@@ -180,8 +188,19 @@
           <div class="movie-info">
             <div class="movie-meta"><span>${movie.year}</span><span class="meta-dot">•</span><span>⏱ ${movie.duration}</span></div>
             <h3>${movie.title}</h3>
+            <div class="rating">
+  <span class="star" data-rating="1">★</span>
+  <span class="star" data-rating="2">★</span>
+  <span class="star" data-rating="3">★</span>
+  <span class="star" data-rating="4">★</span>
+  <span class="star" data-rating="5">★</span>
+</div>
+<p class="rating-text">Rate this movie</p>
             <p>${movie.description}</p>
-            <div class="movie-bottom"><span>YOUR RANDOM PICK</span><span class="movie-star">✦</span></div>
+            <div class="movie-bottom"><span>YOUR RANDOM PICK</span><button class="favorite-btn" type="button">
+              ♡ Favorite
+              </button>
+              </div>
           </div>`;
         movieGrid.appendChild(card);
       });
@@ -202,6 +221,80 @@
       selectedCount.textContent = "0 genres selected";
       errorMessage.textContent = "";
     });
+    movieGrid.addEventListener("click", function(event) {
+  if (event.target.classList.contains("favorite-btn")) {
+    event.target.classList.toggle("active");
+
+    if (event.target.classList.contains("active")) {
+      event.target.innerHTML = "♥ Favorited";
+    } else {
+      event.target.innerHTML = "♡ Favorite";
+    }
+  }
+});
+document.getElementById("searchBtn")
+  .addEventListener("click", function() {
+
+    const searchValue = document
+      .getElementById("movieSearch")
+      .value.toLowerCase().trim();
+
+    const allMovies = Object.values(movies).flat();
+
+    const found = allMovies.filter(movie =>
+      movie.title.toLowerCase().includes(searchValue)
+    );
+
+    if (found.length === 0) {
+      alert("Movie not found!");
+      return;
+    }
+
+    movieGrid.innerHTML = "";
+
+    found.forEach(movie => {
+      const card = document.createElement("article");
+
+      card.className = "movie-card";
+
+      card.innerHTML = `
+        <div class="poster-wrap">
+          <img class="poster" src="${movie.image}">
+        </div>
+
+        <div class="movie-info">
+          <div class="movie-meta">${movie.year} • ${movie.duration}</div>
+          <h3>${movie.title}</h3>
+          <p>${movie.description}</p>
+        </div>
+      `;
+
+      movieGrid.appendChild(card);
+    });
+
+    results.hidden = false;
+    results.scrollIntoView({ behavior: "smooth" });
+  });
+  movieGrid.addEventListener("click", function(event) {
+  if (event.target.classList.contains("star")) {
+
+    const rating = Number(event.target.dataset.rating);
+
+    const stars = event.target.parentElement
+      .querySelectorAll(".star");
+
+    stars.forEach(star => {
+      const value = Number(star.dataset.rating);
+
+      star.classList.toggle("active", value <= rating);
+    });
+
+    const ratingText = event.target.parentElement
+      .nextElementSibling;
+
+    ratingText.textContent = `Your rating: ${rating}/5`;
+  }
+});
   </script>
 </body>
 </html>
